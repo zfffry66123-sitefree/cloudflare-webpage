@@ -16,9 +16,17 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()]
   },
+  // Cloudflare Pages 部署：在 Pages 构建环境中设置 NITRO_PRESET=cloudflare-pages（注意是连字符，
+  // Nitro 2.14 下传 cloudflare_pages 会被静默回退为 node-server）。本地未设置时保持 node-server。
   nitro: {
+    preset: process.env.NITRO_PRESET || 'node-server',
     prerender: {
-      routes: [...allIndexablePaths().map(toPrerenderPath), '/sitemap.xml', '/robots.txt'],
+      routes: [
+        ...allIndexablePaths().map(toPrerenderPath),
+        '/sitemap.xml',
+        '/robots.txt',
+        '/llms.txt'
+      ],
       crawlLinks: true
     }
   },

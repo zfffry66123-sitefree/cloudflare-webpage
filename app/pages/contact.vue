@@ -3,6 +3,31 @@ import page from '~/content/pages/contact.json'
 import contactCopy from '~/content/contact.json'
 
 usePageSeo(page.seo)
+
+const faqs = [
+  {
+    q: '序光数字服务哪些区域？',
+    a: '服务区域为山西临汾及全国，支持全国范围远程协作与交付。'
+  },
+  {
+    q: '如何联系序光数字？',
+    a: `可直接拨打 ${contactCopy.phoneDisplay}，或扫描页面上的微信二维码添加微信，也可以填写右侧项目需求表单。`
+  },
+  {
+    q: '如何获取报价？',
+    a: '通过电话或表单说明行业、目标和现有系统后，我们会评估适合的实现方式并给出方案与报价；首页热门方案页展示有参考价格。'
+  }
+]
+
+useJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a }
+  }))
+})
 </script>
 
 <template>
@@ -64,5 +89,15 @@ usePageSeo(page.seo)
         </div>
       </div>
     </div>
+
+    <section class="mx-auto max-w-7xl px-6 pb-14 md:px-10 md:pb-16">
+      <h2 class="text-2xl font-bold text-ink">常见问题</h2>
+      <dl class="mt-6 grid gap-5 md:grid-cols-3">
+        <div v-for="faq in faqs" :key="faq.q" class="rounded-2xl border border-line bg-white p-6">
+          <dt class="font-semibold text-ink">{{ faq.q }}</dt>
+          <dd class="mt-3 text-sm leading-7 text-muted">{{ faq.a }}</dd>
+        </div>
+      </dl>
+    </section>
   </main>
 </template>

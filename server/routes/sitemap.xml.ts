@@ -11,7 +11,8 @@ export default defineEventHandler((event) => {
   const body = allIndexablePaths()
     .map((path) => {
       const loc = `${siteUrl}${path === '/' ? '/' : path}`
-      return `  <url><loc>${loc}</loc></url>`
+      const lastmod = new Date().toISOString().split('T')[0]
+      return `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`
     })
     .join('\n')
 

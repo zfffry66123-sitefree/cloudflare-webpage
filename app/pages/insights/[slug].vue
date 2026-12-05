@@ -19,6 +19,9 @@ useJsonLd({
   '@type': 'Article',
   headline: item.value.title,
   datePublished: item.value.date,
+  dateModified: item.value.date,
+  url: absoluteUrl(`/insights/${item.value.slug}/`),
+  inLanguage: 'zh-CN',
   description: item.value.description,
   articleSection: item.value.category,
   author: { '@type': 'Organization', name: '序光数字' }

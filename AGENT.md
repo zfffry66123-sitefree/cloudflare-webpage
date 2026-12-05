@@ -516,6 +516,15 @@ Sitemap 只允许包含：
 
 重要导航必须使用真实 `<a href>` 链接。
 
+## 5.8 GEO（生成式引擎优化）
+
+面向 AI 搜索引擎（豆包、Kimi、元宝、ChatGPT 搜索等）的优化已配置，改动时不得破坏：
+
+- `server/routes/llms.txt.ts`：AI 引擎站点摘要，构建时预渲染为 `/llms.txt`；链接在配置 `NUXT_PUBLIC_SITE_URL` 后自动变为绝对地址。
+- `server/routes/robots.txt.ts`：显式放行 GPTBot、OAI-SearchBot、ClaudeBot、PerplexityBot、ByteSpider（豆包）、Baiduspider 等 AI / 搜索爬虫。
+- 结构化数据：app.vue 全局 Organization（含真实电话 +8618721647041、服务区域）、首页 ProfessionalService + WebSite、资讯 Article、联系页 FAQPage（内容必须与页面可见 FAQ 一致）、各页 BreadcrumbList。
+- 新增 GEO 相关文件或爬虫规则时，保持「内容与页面可见文字一致、不虚构」的原则。
+
 ---
 
 # 6. 性能规范
