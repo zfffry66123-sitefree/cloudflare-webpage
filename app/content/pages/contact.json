@@ -1,0 +1,12 @@
+{
+  "seo": {
+    "title": "联系我们｜企业名称",
+    "description": "通过企业名称公布的联系方式咨询产品与服务。请补充经确认的联系信息。",
+    "ogTitle": "联系我们｜企业名称",
+    "ogDescription": "企业联系信息。",
+    "ogType": "website"
+  },
+  "eyebrow": "Contact",
+  "title": "联系我们",
+  "description": "联系信息尚未提供。正式上线前请补充已核实的电话、邮箱或地址；本初始化版本未实现表单提交 API。"
+}

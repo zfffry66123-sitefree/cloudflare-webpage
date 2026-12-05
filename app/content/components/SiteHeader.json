@@ -1,0 +1,15 @@
+{
+  "brandName": "企业名称",
+  "brandInitial": "企",
+  "brandHomeLabel": "企业名称，返回首页",
+  "navigation": [
+    { "label": "首页", "to": "/" },
+    { "label": "关于我们", "to": "/about/" },
+    { "label": "产品服务", "to": "/products/" },
+    { "label": "解决方案", "to": "/solutions/" },
+    { "label": "新闻动态", "to": "/news/" }
+  ],
+  "navigationLabel": "主导航",
+  "contactAction": "联系我们",
+  "contactLink": "/contact/"
+}

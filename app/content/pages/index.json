@@ -1,0 +1,55 @@
+{
+  "seo": {
+    "title": "企业名称｜以专业能力创造长期价值",
+    "description": "了解企业名称的产品、解决方案与服务。此页面为官网初始化模板，请替换为经确认的企业介绍。",
+    "ogTitle": "企业名称｜官方网站",
+    "ogDescription": "企业产品、解决方案与服务介绍。",
+    "ogType": "website"
+  },
+  "hero": {
+    "eyebrow": "企业官网 · 内容待完善",
+    "titleLine1": "以专业能力，",
+    "titleLine2": "创造长期价值。",
+    "description": "这里是企业名称的官方网站。请根据已确认的品牌资料，补充企业介绍、产品服务和客户价值，不要将示例文案作为真实业务信息发布。",
+    "primaryAction": "了解产品与服务",
+    "secondaryAction": "认识我们"
+  },
+  "focus": {
+    "label": "Our focus",
+    "titleLine1": "专注真实需求，",
+    "titleLine2": "让每一步都更有价值。",
+    "description": "品牌主张待确认 · 请替换为企业真实内容"
+  },
+  "services": {
+    "eyebrow": "What we do",
+    "title": "让专业，落在每一项服务里。",
+    "description": "以下为内容结构示例。请依据实际业务调整板块名称、说明与对应页面链接。",
+    "items": [
+      {
+        "number": "01",
+        "title": "产品与服务",
+        "text": "在此介绍企业的核心产品、服务范围与实际价值。",
+        "link": "/products/"
+      },
+      {
+        "number": "02",
+        "title": "行业解决方案",
+        "text": "根据真实业务场景，展示企业如何解决客户问题。",
+        "link": "/solutions/"
+      },
+      {
+        "number": "03",
+        "title": "专业支持",
+        "text": "补充真实的交付流程、服务能力与客户支持信息。",
+        "link": "/solutions/"
+      }
+    ],
+    "learnMore": "了解更多"
+  },
+  "contactCta": {
+    "eyebrow": "LET'S TALK",
+    "title": "期待与您交流。",
+    "description": "联系方式尚未提供。发布前请填写经过确认的企业联系信息。",
+    "action": "联系企业"
+  }
+}
