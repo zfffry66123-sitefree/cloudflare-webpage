@@ -1,6 +1,10 @@
 export default defineEventHandler((event) => {
-  const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+  // 域名优先级：环境变量配置 > 当前请求域名（自动适配 pages.dev 或正式域名）
+  const configured = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+  const requestOrigin = getRequestURL(event).origin.replace(/\/$/, '')
+  const siteUrl = configured || requestOrigin
   setHeader(event, 'content-type', 'text/plain; charset=utf-8')
+  setHeader(event, 'cache-control', 'public, max-age=3600')
 
   const link = (path: string, label: string) => {
     const href = siteUrl ? `${siteUrl}${path === '/' ? '/' : path}` : path
@@ -41,10 +45,6 @@ export default defineEventHandler((event) => {
     '- 合作流程：电话或表单沟通需求 → 方案与报价评估 → 确认后开发交付',
     ''
   ]
-
-  if (!siteUrl) {
-    lines.push('<!-- Set NUXT_PUBLIC_SITE_URL before launch so links become absolute. -->', '')
-  }
 
   return `${lines.join('\n')}\n`
 })

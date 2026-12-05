@@ -1,6 +1,10 @@
 export default defineEventHandler((event) => {
-  const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+  // 域名优先级：环境变量配置 > 当前请求域名（自动适配 pages.dev 或正式域名）
+  const configured = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+  const requestOrigin = getRequestURL(event).origin.replace(/\/$/, '')
+  const siteUrl = configured || requestOrigin
   setHeader(event, 'content-type', 'text/plain; charset=utf-8')
+  setHeader(event, 'cache-control', 'public, max-age=3600')
 
   const aiCrawlers = [
     'GPTBot',
@@ -18,8 +22,6 @@ export default defineEventHandler((event) => {
   for (const agent of aiCrawlers) {
     lines.push(`User-agent: ${agent}`, 'Allow: /', '')
   }
-  if (siteUrl) {
-    lines.push(`Sitemap: ${siteUrl}/sitemap.xml`)
-  }
+  lines.push(`Sitemap: ${siteUrl}/sitemap.xml`)
   return `${lines.join('\n')}\n`
 })

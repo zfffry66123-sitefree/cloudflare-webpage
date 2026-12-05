@@ -458,6 +458,12 @@ Sitemap 只允许包含：
 
 新增重要页面时必须考虑 Sitemap 是否自动收录。
 
+lastmod 维护规则：
+
+- sitemap 的 lastmod 日期来自 `shared/page-lastmod.ts` 的手工配置，禁止改回"取当前日期"的自动生成。
+- 某个页面内容大幅修改后，把该页面在 `pages` 中的日期改为修改当天（YYYY-MM-DD）；小幅文字调整可不改。
+- 新增页面时，必须在 `page-lastmod.ts` 的 `pages` 中登记路径与日期，未登记的页面回退到 `default` 日期。
+
 ## 5.5 Robots
 
 必须配置 robots.txt。

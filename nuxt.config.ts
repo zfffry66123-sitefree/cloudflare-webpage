@@ -21,12 +21,9 @@ export default defineNuxtConfig({
   nitro: {
     preset: process.env.NITRO_PRESET || 'node-server',
     prerender: {
-      routes: [
-        ...allIndexablePaths().map(toPrerenderPath),
-        '/sitemap.xml',
-        '/robots.txt',
-        '/llms.txt'
-      ],
+      // sitemap.xml / robots.txt / llms.txt 不预渲染：运行时按请求域名动态生成，
+      // 自动适配 pages.dev 或正式域名
+      routes: [...allIndexablePaths().map(toPrerenderPath)],
       crawlLinks: true
     }
   },
