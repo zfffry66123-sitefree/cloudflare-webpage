@@ -8,7 +8,10 @@ export default defineNuxtConfig({
     plugins: [tailwindcss()]
   },
   nitro: {
-    preset: 'cloudflare_module'
+    prerender: {
+      routes: ['/', '/about', '/products', '/solutions', '/news', '/contact'],
+      crawlLinks: true
+    }
   },
   runtimeConfig: {
     public: {
