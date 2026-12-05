@@ -7,18 +7,29 @@ import tseslint from 'typescript-eslint'
 const nuxtGlobals = Object.fromEntries(
   [
     '$fetch',
+    'absoluteUrl',
+    'computed',
     'createError',
+    'defineEventHandler',
     'defineNuxtConfig',
+    'getRequestIP',
     'navigateTo',
     'NuxtLayout',
     'NuxtLink',
     'NuxtPage',
+    'reactive',
     'readBody',
+    'ref',
+    'setHeader',
+    'useBreadcrumbSchema',
     'useHead',
+    'useJsonLd',
+    'usePageSeo',
     'useRoute',
     'useRouter',
     'useRuntimeConfig',
-    'useSeoMeta'
+    'useSeoMeta',
+    'watch'
   ].map((name) => [name, 'readonly'])
 )
 
@@ -45,6 +56,12 @@ export default tseslint.config(
       parserOptions: {
         parser: tseslint.parser
       }
+    }
+  },
+  {
+    files: ['app/pages/**/*.vue', 'app/layouts/**/*.vue', 'app/error.vue'],
+    rules: {
+      'vue/multi-word-component-names': 'off'
     }
   },
   prettier

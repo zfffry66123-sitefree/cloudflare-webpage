@@ -3,21 +3,22 @@
 > 本文件是本项目的 AI Coding Agent 开发规范和技术约束。
 > 所有 AI Agent 在编写、修改、重构代码前，必须先阅读本文件，并遵循其中的约定。
 >
-> 项目定位：面向中国大陆用户的企业官方网站。
+> 项目定位：序光数字（SEQUENCE DIGITAL）官方网站，面向中国大陆企业客户。
 > 核心目标：SEO 友好、国内可访问、加载速度快、低成本、易维护、可扩展。
 
 ---
 
 # 1. 项目目标
 
-开发一个专业的企业官方网站，主要用于：
+开发序光数字官方网站，主要用于：
 
-- 展示企业品牌和公司信息。
-- 展示企业产品、服务及解决方案。
-- 展示企业新闻、动态及行业内容。
-- 提供客户联系和咨询入口。
-- 通过搜索引擎获取自然流量。
-- 为未来增加产品、文章、业务 API 等功能预留扩展能力。
+- 建立专业的数字技术品牌（企业数字化建设与 AI 应用服务工作室）。
+- 展示网站建设、小程序、APP、软件定制、AI 应用落地和 SEO 服务。
+- 展示案例（无真实项目时仅使用明确标注的演示作品）。
+- 发布可运营的资讯文章，获取长期自然搜索流量。
+- 提供咨询表单和联系入口，提升转化。
+- 通过临汾及全国相关关键词获取搜索流量。
+- 为后续后台管理和内容扩展预留能力。
 
 ## 1.1 核心原则
 
@@ -35,19 +36,59 @@
 
 ## 1.2 技术选型
 
-| 类别 | 技术 | 说明 |
-|---|---|---|
-| Web 框架 | Nuxt 4 | Vue 全栈框架 |
-| 开发语言 | TypeScript | 严格类型检查 |
-| UI | Vue 3 | Composition API |
-| CSS | Tailwind CSS | 原子化 CSS |
-| 服务端 | Nitro | 少量 API 和服务端逻辑 |
-| 数据校验 | Zod | 服务端输入校验 |
-| 部署 | Cloudflare Workers | 第一阶段部署平台 |
-| 代码管理 | GitHub | Git 版本管理 |
-| 包管理器 | npm | 默认包管理工具 |
+| 类别     | 技术                                             | 说明                                          |
+| -------- | ------------------------------------------------ | --------------------------------------------- |
+| Web 框架 | Nuxt 4                                           | Vue 全栈框架                                  |
+| 开发语言 | TypeScript                                       | 严格类型检查                                  |
+| UI       | Vue 3                                            | Composition API                               |
+| CSS      | Tailwind CSS                                     | 原子化 CSS                                    |
+| 服务端   | Nitro                                            | 少量 API 和服务端逻辑                         |
+| 数据校验 | 共享 Schema（可演进到 Zod）                      | 服务端必须独立校验                            |
+| 部署     | Cloudflare Pages（2026-12 定稿，暂不用 Workers） | 第一阶段静态优先，表单 API 走 Pages Functions |
+| 代码管理 | GitHub                                           | Git 版本管理                                  |
+| 包管理器 | pnpm（仓库含 pnpm-lock.yaml）                    | 与现有锁文件保持一致                          |
 
-未经项目负责人同意，不得随意替换核心技术栈。
+未经项目负责人同意，不得随意替换核心技术栈。PRD 中出现的 Next.js 仅为外部建议，本仓库保持 Nuxt 4。
+
+## 1.3 本项目业务约定（序光数字 PRD V2.0）
+
+品牌名称：序光数字（暂定）。英文：SEQUENCE DIGITAL。口号：让技术落地，让创意产生价值。
+
+服务区域：山西临汾及全国。
+
+首页内容模块严格为 9 个（Header / Footer 不计入，模块组件位于 `app/components/home/`）：
+
+1. 品牌首屏（HomeHero，深色）
+2. 热门方案（HomeHot，2026-12 新增，参考 hitcom.cn 版式：三大分类平铺、12 张方案卡片含报价）
+3. 核心服务（HomeServices）
+4. 精选案例（HomeCases）
+5. AI应用落地（HomeAI）
+6. 我们的优势（HomeAdvantages）
+7. 行业解决方案（HomeIndustries）
+8. 资讯与知识（HomeInsights，首页仅展示最新 3 篇）
+9. 联系与转化（HomeContact）
+
+不得擅自增加首页模块，不得把全部业务正文堆在首页，不得虚构团队规模、客户数量、资质、从业年限、模型能力、私有化或数据安全能力。
+
+文案和可运营内容放在 `app/content/` 的 JSON 中，页面负责组合与 SEO，不把整站文案散写在多个组件里。
+
+第一期独立页面：
+
+```text
+/
+/services/website/
+/services/miniprogram/
+/services/app/
+/services/software/
+/services/ai-solutions/
+/services/seo/
+/cases/
+/insights/
+/about/
+/contact/
+```
+
+旧占位路径 `/products/`、`/solutions/`、`/news/` 必须 301 到对应新地址。
 
 ---
 
@@ -62,14 +103,13 @@
 以下页面原则上使用静态生成：
 
 - 首页
+- 服务详情
+- 案例列表与案例详情
+- 资讯列表与文章详情
 - 关于我们
-- 产品列表
-- 产品详情
-- 解决方案列表
-- 解决方案详情
-- 新闻列表
-- 新闻详情
 - 联系我们
+- sitemap.xml
+- robots.txt
 
 只有确实需要运行时数据的页面或接口才考虑 SSR。
 
@@ -84,7 +124,6 @@ API 使用 Nuxt Nitro Server API。
 示例：
 
 - `server/api/contact.post.ts`
-- `server/api/products.get.ts`
 
 约束：
 
@@ -103,8 +142,8 @@ API 使用 Nuxt Nitro Server API。
 
 第一阶段：
 
-- 使用 Cloudflare Workers。
-- 使用 workers.dev 免费子域名。
+- 使用 Cloudflare Pages（2026-12 定稿，暂停 Workers 方案）。
+- 使用 pages.dev 免费子域名。
 - 静态图片放在项目公共资源目录。
 - 不使用 VPS。
 - 不使用独立 Node.js 服务。
@@ -141,17 +180,17 @@ API 使用 Nuxt Nitro Server API。
 │   ├── pages/
 │   │   ├── index.vue
 │   │   ├── about/
-│   │   ├── products/
-│   │   ├── solutions/
-│   │   ├── news/
+│   │   ├── services/
+│   │   ├── cases/
+│   │   ├── insights/
 │   │   └── contact.vue
 │   ├── plugins/
 │   └── utils/
 │
-├── content/
-│   ├── products/
-│   ├── solutions/
-│   └── news/
+├── app/content/
+│   ├── pages/
+│   ├── cases.json
+│   └── insights.json
 │
 ├── public/
 │   ├── images/
@@ -215,7 +254,7 @@ API 使用 Nuxt Nitro Server API。
 
 ### content
 
-存放可静态化的产品、新闻、解决方案等内容。
+存放可静态化的服务、案例、资讯等内容。
 
 ### server/api
 
@@ -385,12 +424,13 @@ URL 必须：
 ```text
 /
 /about/
-/products/
-/products/product-a/
-/solutions/
-/solutions/industry-a/
-/news/
-/news/company-news/
+/services/website/
+/services/ai-solutions/
+/cases/
+/cases/demo-manufacturer-website/
+/insights/
+/insights/website-seo-basics/
+/contact/
 ```
 
 不要随意修改已经被搜索引擎收录的 URL。
@@ -425,9 +465,9 @@ Sitemap 只允许包含：
 不得无意中屏蔽：
 
 - 首页。
-- 产品页面。
-- 解决方案页面。
-- 新闻页面。
+- 服务页面。
+- 案例页面。
+- 资讯页面。
 - CSS 和必要的 JS 资源。
 
 正式环境和测试环境必须区别对待。
@@ -558,15 +598,20 @@ export const contactSchema = z.object({
 
 ## 7.2 联系表单
 
-联系表单至少需要：
+联系表单字段以 PRD 为准：联系人、联系电话、企业名称、项目类型、需求描述。
 
-- 姓名校验。
-- 邮箱格式校验。
-- 内容长度限制。
+至少需要：
+
+- 联系人与电话校验。
+- 企业名称与项目类型校验。
+- 需求描述长度限制。
 - 请求频率限制。
-- 反垃圾措施。
+- 蜜罐等反垃圾措施。
 - 服务端异常处理。
 - 成功和失败状态提示。
+- 可靠通知（`CONTACT_WEBHOOK_URL`）或明确提示通道未配置。
+
+纯静态 `nuxt generate` 不会部署 `/api/contact`。需要表单真正可用时，必须部署可运行 Nitro 的 Pages Function / Worker，不能只上传静态 HTML。
 
 不得直接将表单提交内容无校验地转发给第三方服务。
 
@@ -600,13 +645,19 @@ CSP 应按真实资源来源配置，不能简单使用可能破坏应用的策�
 
 ## 8.1 部署目标
 
-第一阶段使用 Cloudflare Workers。
+第一阶段使用 Cloudflare Pages（2026-12 定稿）。
 
 免费子域名：
 
-`项目名.workers.dev`
+`项目名.pages.dev`
 
 未来可绑定公司正式域名。
+
+部署要点：
+
+- Nitro 构建使用 `cloudflare_pages` preset（部署时通过 `NITRO_PRESET=cloudflare_pages` 或部署配置指定，不要在 `nuxt.config.ts` 中硬编码，以免影响本地默认构建）。
+- `/api/contact` 由 Pages Functions 承载（Nitro 构建产物已包含），纯静态 `nuxt generate` 不含 API，不得用于正式部署。
+- 环境变量 `CONTACT_WEBHOOK_URL`、`NUXT_PUBLIC_SITE_URL` 在 Pages 项目设置中配置。
 
 ## 8.2 部署原则
 
@@ -625,9 +676,9 @@ CSP 应按真实资源来源配置，不能简单使用可能破坏应用的策�
 
 例如：
 
-- 产品详情。
-- 解决方案详情。
-- 新闻详情。
+- 服务详情。
+- 案例详情。
+- 资讯详情。
 
 不能假设所有动态路由都会自动被预渲染。
 
@@ -671,7 +722,7 @@ Cloudflare 普通免费服务不能保证中国大陆网络访问速度和稳定
 2. 向项目负责人提出需要补充的信息。
 3. 不得把虚构内容当成真实信息提交。
 
-新闻和产品内容应具有清晰的数据结构。
+案例和资讯内容应具有清晰的数据结构。新增 slug 时同步 `shared/site-routes.ts`。
 
 内容变更时，应检查：
 
@@ -689,9 +740,9 @@ Cloudflare 普通免费服务不能保证中国大陆网络访问速度和稳定
 每次完成开发任务后，应尽可能执行：
 
 ```bash
-npm run typecheck
-npm run lint
-npm run build
+pnpm run typecheck
+pnpm run lint
+pnpm run build
 ```
 
 如果项目没有配置对应脚本，应先检查 package.json，不得假设命令已经存在。
@@ -846,16 +897,13 @@ AI Agent 必须遵循：
 - 建立 SEO 基础配置。
 - 配置 Cloudflare 部署环境。
 
-## Phase 2：企业官网页面
+## Phase 2：官网页面（与 PRD 阶段对齐）
 
-- 首页。
-- 关于我们。
-- 产品中心。
-- 产品详情。
-- 解决方案。
-- 新闻资讯。
-- 新闻详情。
-- 联系我们。
+- 首页 9 个内容模块、Header、Footer。
+- 六个服务详情页。
+- 案例列表/详情（演示作品必须标注）。
+- 资讯列表/详情。
+- 关于我们、联系我们。
 
 ## Phase 3：SEO
 
@@ -887,8 +935,8 @@ AI Agent 必须遵循：
 
 ## Phase 6：上线
 
-- Cloudflare Workers 部署。
-- 配置免费子域名。
+- Cloudflare Pages 部署。
+- 配置免费子域名（pages.dev）。
 - 检查 HTTPS。
 - 检查所有页面。
 - 提交百度搜索资源平台。
@@ -910,7 +958,7 @@ AI Agent 必须遵循：
 
 本项目默认采用：
 
-**Nuxt 4 + TypeScript + Tailwind CSS + Nitro + Cloudflare Workers**
+**Nuxt 4 + TypeScript + Tailwind CSS + Nitro + Cloudflare Pages**
 
 核心架构：
 
@@ -924,8 +972,104 @@ AI Agent 必须遵循：
 
 ---
 
-文档版本：1.0  
-项目类型：企业官方网站  
-目标市场：中国大陆  
-默认渲染策略：SSG 优先  
-默认部署目标：Cloudflare Workers  
+# 16. 已确认的视觉规范（2026-12 定稿，AI 不得擅自更改）
+
+## 16.1 色彩体系
+
+全站为「品牌青蓝 + 深海军蓝」双色系，色值必须使用以下 token / 类名，不得自行发明颜色：
+
+| 用途                                                         | 值                | 实现方式                                                          |
+| ------------------------------------------------------------ | ----------------- | ----------------------------------------------------------------- |
+| 品牌主色（按钮、价格、强调文字、图标）                       | `#0284C7`         | `--color-brand` token（main.css），类名 `text-brand` / `bg-brand` |
+| 深色底（导航、页脚、首屏 Hero、内页 PageHero、首页 AI 区块） | `#0A1122`         | 直接写 `bg-[#0A1122]`                                             |
+| 高亮强调色（深色底上的文字、导航激活项、标签深色档）         | sky-300 `#7DD3FC` | Tailwind `text-sky-300` / `border-sky-300`                        |
+| 浅底上的强调文字                                             | sky-600 `#0284C7` | Tailwind `text-sky-600`                                           |
+| 深色文字                                                     | `#111827`         | `--color-ink`                                                     |
+| 辅助灰                                                       | `#64748B`         | `--color-muted`                                                   |
+| 浅色背景                                                     | `#F8FAFC`         | `--color-surface`                                                 |
+| 默认边框                                                     | `#E2E8F0`         | `--color-line`（border-line）                                     |
+
+已弃用：旧品牌蓝 `#2563EB` 及所有 `blue-*` 类（全仓不得再出现 `blue-` 前缀类名，改动前可用 grep 自查）。
+
+## 16.2 首屏与页面结构
+
+- 全站页面结构为「深色首屏 + 浅色正文 + 深色页脚」：
+  - 首页首屏：HomeHero（深色 #0A1122、网格纹理、sky 光晕、渐变副标题文字）。
+  - 内页首屏：统一使用 `app/components/common/PageHero.vue`（深色、含英文 eyebrow、面包屑）。
+  - 首页 AI 区块：纯色 #0A1122 深底，不加光晕和网格纹理（负责人明确要求过）。
+- Header 与 Footer 均为深色（#0A1122），Header 为 sticky 带毛玻璃。
+- 首页模块顺序见 1.3，不得增删或调换。
+
+## 16.3 按钮
+
+- 按钮一律使用纯色 `bg-brand`（#0284C7），**禁止渐变按钮**（曾明确要求去掉）。
+- 深色底上的次级按钮：透明底 + `border-white/20`，悬停 `border-sky-300/70`。
+- 白底上的悬停反馈统一为 `hover:opacity-90` 或品牌色文字变化。
+
+## 16.4 边框规则（负责人多次强调，必须严格遵守）
+
+- 所有边框一律 **1px**，禁止 border-2 及以上。
+- 默认（非悬停）状态：保持 `--color-line`（#E2E8F0）或深色底上的 `border-white/10`、`/15`、`/20`。
+- 悬停高亮：边框色统一变为 `sky-300`（浅底实色 `hover:border-sky-300`，深底半透明 `hover:border-sky-300/60~70`）。
+- 例外：首页热门方案卡片默认边框即 sky-300（负责人明确要求）；服务卡中 AI 卡默认边框 sky-500/60 高亮（负责人明确要求）。
+- 不得把默认边框改成 sky-300「一刀切」——负责人明确恢复过默认灰。
+
+## 16.5 标签与徽章
+
+- 服务卡片标签（浅色卡）：`bg-sky-100/80` + `text-sky-700`（对比度优化后的定稿）。
+- 服务卡片标签（AI 深色卡）：`bg-sky-400/15` + `text-sky-300`。
+- 深色 Hero 上的英文 eyebrow：`border-sky-400/25` + `bg-sky-400/10` + `text-sky-300`。
+
+## 16.6 表单与交互
+
+- 输入框禁止 outline：全局 `:focus-visible` 规则在 main.css 中已排除 `input/textarea/select`，输入框聚焦反馈使用 `ring-brand/30 focus:ring-2`，不得改回 outline。
+- 桌面端「服务项目」下拉为状态驱动（`dropdownOpen`）：点击任何二级项或路由跳转后必须关闭（有 router 兜底监听），不得改回纯 CSS hover。
+- 移动端菜单点击链接后收起（`open = false`）。
+
+## 16.7 图标与品牌元素
+
+- favicon：`public/favicon.svg`，纯色 #0284C7 方块 + 白色「序」字；`theme-color` 同为 #0284C7。
+- 品牌「序」字方块（导航 Logo、页脚、Hero 中央）：纯色 `bg-brand`，禁止渐变。
+
+---
+
+# 17. 已确认的真实业务信息（负责人提供，可直接使用）
+
+以下信息为负责人 2026-12 确认的真实资料，写入内容时直接使用，不必再次询问：
+
+- 联系电话：`18721647041`，展示格式 `187-2164-7041`（`tel:` 链接用原始号码，展示用带连字符格式；字段在 `app/content/contact.json` 的 `phone` / `phoneDisplay`）。
+- 微信二维码图片：`public/images/wechat-qr.jpg`；展示规则为**只展示二维码图片本身**，不加说明文字。
+- 导航右侧 CTA：文案「联系电话 187-2164-7041」，链接为 `tel:18721647041`（配置在 `app/content/components/SiteHeader.json`）。
+- 服务区域：山西临汾及全国。
+
+首页热门方案报价（参考 hitcom.cn 对标，负责人认可后填入 `index.json` 的 `hot.tabs[].items[].price`；未经确认不得改动价格数字）。
+
+仍属空白、必须保持占位并主动向负责人索要的信息（禁止编造）：
+
+- ICP 备案号（页脚 `SiteFooter.json` 的 `copyrightPrefix`）。
+- 真实案例（`cases.json` 中 4 条均为 demo，需负责人提供：项目名称、类型、行业、摘要、背景、方案、功能点、截图）。
+- 部署环境变量：`NUXT_PUBLIC_SITE_URL`、`CONTACT_WEBHOOK_URL`。
+
+首页 Title：`临汾网站建设_软件开发与AI应用落地_序光数字`
+首页 Description 与 H1 以 `app/content/pages/index.json` 为准，不得把 Title 当成 H1 复制错位。
+
+当前 CMS：JSON 文件即可增删案例和文章。后台管理属于后续阶段，未实现前不要引入数据库或第三方 CMS。
+
+---
+
+# 18. 已踩过的坑（修改代码前先看）
+
+1. **组件自动导入命名**：`nuxt.config.ts` 已设置 `components: [{ pathPrefix: false }]`，组件按文件名注册（如 `SiteHeader.vue` → `<SiteHeader>`、`home/HomeContact.vue` → `<HomeContact>`、`business/ContactForm.vue` → `<ContactForm>`）。曾因写成 `LayoutSiteHeader`、`BusinessContactForm` 导致组件静默不渲染，改前先核对实际文件名。
+2. **全局 CSS 必须分层**：`main.css` 中未分层的规则会覆盖 Tailwind 工具类（曾导致 `a { color: inherit }` 让按钮文字隐形）。新增全局样式必须放进 `@layer base`。
+3. **Tailwind 默认边框色**：未显式指定颜色的 `border-t` 等会使用 currentColor，必须显式给 `border-line` 或具体色值。
+4. **pnpm + Node 22.19**：构建时会打印 Node 版本不受支持的警告（要求 ^22.21.0），属已知环境噪音，不是本次改动引入的错误；`pnpm.ps1` 的 NativeCommandError 包装同理，看真实退出码和输出判断成败。
+5. **验证命令**：`pnpm run typecheck` → `pnpm run lint` → `pnpm run build`（64 路由预渲染），UI 改动后尽量再用浏览器逐页核对深浅对比、移动端溢出。
+
+---
+
+文档版本：1.2  
+项目类型：序光数字官方网站  
+目标市场：中国大陆（临汾及全国）  
+默认渲染策略：SSR 优先  
+默认部署目标：Cloudflare Pages（Pages Functions 承载 API）  
+视觉规范定稿时间：2026-12

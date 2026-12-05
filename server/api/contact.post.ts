@@ -1,0 +1,79 @@
+import { validateContactPayload } from '../../shared/schemas/contact'
+
+const WINDOW_MS = 10 * 60 * 1000
+const MAX_REQUESTS = 5
+const hits = new Map<string, number[]>()
+
+function allowRequest(ip: string) {
+  const now = Date.now()
+  const recent = (hits.get(ip) || []).filter((time) => now - time < WINDOW_MS)
+  if (recent.length >= MAX_REQUESTS) {
+    hits.set(ip, recent)
+    return false
+  }
+  recent.push(now)
+  hits.set(ip, recent)
+  return true
+}
+
+export default defineEventHandler(async (event) => {
+  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  if (!allowRequest(ip)) {
+    throw createError({
+      statusCode: 429,
+      statusMessage: 'Too Many Requests',
+      data: { message: '提交过于频繁，请稍后再试。' }
+    })
+  }
+
+  const body = await readBody(event)
+  const result = validateContactPayload(body || {})
+
+  if (result.value.website) {
+    return { ok: true, message: '提交成功，我们会尽快联系您。' }
+  }
+
+  const firstError = Object.values(result.errors)[0]
+  if (firstError) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Bad Request',
+      data: { message: firstError, errors: result.errors }
+    })
+  }
+
+  const webhook = String(useRuntimeConfig().contactWebhookUrl || '')
+  if (!webhook) {
+    if (import.meta.dev) {
+      console.info('[contact]', result.value)
+      return { ok: true, message: '开发环境已记录需求（尚未配置正式通知通道）。' }
+    }
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Service Unavailable',
+      data: { message: '当前在线提交通道尚未配置，请使用电话或微信联系。' }
+    })
+  }
+
+  try {
+    await $fetch(webhook, {
+      method: 'POST',
+      body: {
+        name: result.value.name,
+        phone: result.value.phone,
+        company: result.value.company,
+        projectType: result.value.projectType,
+        description: result.value.description,
+        source: 'xuguang-digital-site'
+      }
+    })
+  } catch {
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Bad Gateway',
+      data: { message: '通知通道暂时不可用，请稍后重试或改用电话、微信。' }
+    })
+  }
+
+  return { ok: true, message: '提交成功，我们会尽快联系您。' }
+})

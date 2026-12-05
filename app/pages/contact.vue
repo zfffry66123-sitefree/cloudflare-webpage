@@ -1,17 +1,68 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: '联系我们｜企业名称',
-  description: '通过企业名称公布的联系方式咨询产品与服务。请补充经确认的联系信息。',
-  ogTitle: '联系我们｜企业名称',
-  ogDescription: '企业联系信息。',
-  ogType: 'website'
-})
+import page from '~/content/pages/contact.json'
+import contactCopy from '~/content/contact.json'
+
+usePageSeo(page.seo)
 </script>
 
 <template>
-  <main class="mx-auto min-h-[65vh] max-w-7xl px-6 py-20 md:px-10 md:py-28">
-    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-[#6b8c79]">Contact</p>
-    <h1 class="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">联系我们</h1>
-    <p class="mt-6 max-w-2xl text-lg leading-8 text-[#64716b]">联系信息尚未提供。正式上线前请补充已核实的电话、邮箱或地址；本初始化版本未实现表单提交 API。</p>
+  <main>
+    <PageHero
+      eyebrow="LET'S TALK"
+      :title="page.h1"
+      :intro="page.intro"
+      :items="[{ label: '首页', to: '/' }, { label: '联系我们' }]"
+    >
+      <div class="flex flex-wrap gap-x-10 gap-y-4 text-sm">
+        <div>
+          <p class="text-xs tracking-[0.16em] text-slate-500">SERVICE AREA</p>
+          <p class="mt-1.5 font-medium text-white">{{ contactCopy.area }}</p>
+        </div>
+        <div>
+          <p class="text-xs tracking-[0.16em] text-slate-500">BUSINESS</p>
+          <p class="mt-1.5 font-medium text-white">网站建设 / 小程序 / 软件开发 / AI 应用</p>
+        </div>
+      </div>
+    </PageHero>
+
+    <div class="mx-auto max-w-7xl px-6 py-14 md:px-10 md:py-16">
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div class="space-y-4">
+          <article class="rounded-2xl border border-line bg-white p-6">
+            <h2 class="font-semibold text-ink">电话咨询</h2>
+            <a
+              :href="`tel:${contactCopy.phone}`"
+              class="mt-2 inline-block text-2xl font-bold tracking-wide text-brand transition hover:text-sky-700"
+            >
+              {{ contactCopy.phoneDisplay }}
+            </a>
+            <p class="mt-2 leading-7 text-muted">{{ contactCopy.phoneNote }}</p>
+          </article>
+          <article class="rounded-2xl border border-line bg-white p-6">
+            <h2 class="font-semibold text-ink">微信二维码</h2>
+            <img
+              :src="contactCopy.qrImage"
+              alt="微信二维码"
+              class="mt-4 h-44 w-44 rounded-2xl border border-line object-contain"
+            />
+          </article>
+          <article class="rounded-2xl border border-line bg-white p-6">
+            <h2 class="font-semibold text-ink">工作室简介</h2>
+            <p class="mt-2 leading-7 text-muted">{{ contactCopy.studio }}</p>
+          </article>
+          <article class="rounded-2xl border border-line bg-white p-6">
+            <h2 class="font-semibold text-ink">服务区域</h2>
+            <p class="mt-2 leading-7 text-muted">{{ contactCopy.area }}</p>
+          </article>
+        </div>
+        <div class="rounded-3xl border border-line bg-white p-6 shadow-lg shadow-ink/5 md:p-8">
+          <h2 class="text-xl font-semibold text-ink">项目需求表单</h2>
+          <p class="mt-2 mb-6 text-sm text-muted">
+            表单会做校验。正式接收依赖服务端通知配置，见项目文档中的环境变量说明。
+          </p>
+          <ContactForm />
+        </div>
+      </div>
+    </div>
   </main>
 </template>
