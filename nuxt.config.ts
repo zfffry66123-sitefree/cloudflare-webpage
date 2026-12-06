@@ -9,7 +9,7 @@ function toPrerenderPath(path: string) {
 }
 
 export default defineNuxtConfig({
-  compatibilityDate: '2025-03-01',
+  compatibilityDate: '2026-12-06',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
   components: [{ path: '~/components', pathPrefix: false }],
@@ -19,7 +19,11 @@ export default defineNuxtConfig({
   // Cloudflare Pages 部署：在 Pages 构建环境中设置 NITRO_PRESET=cloudflare-pages（注意是连字符，
   // Nitro 2.14 下传 cloudflare_pages 会被静默回退为 node-server）。本地未设置时保持 node-server。
   nitro: {
-    preset: process.env.NITRO_PRESET || 'node-server',
+    preset: process.env.NITRO_PRESET || 'cloudflare_module',
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true
+    },
     prerender: {
       // sitemap.xml / robots.txt / llms.txt 不预渲染：运行时按请求域名动态生成，
       // 自动适配 pages.dev 或正式域名
