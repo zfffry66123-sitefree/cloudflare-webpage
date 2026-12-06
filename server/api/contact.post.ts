@@ -43,37 +43,67 @@ export default defineEventHandler(async (event) => {
   }
 
   const webhook = String(useRuntimeConfig().contactWebhookUrl || '')
-  if (!webhook) {
-    if (import.meta.dev) {
-      console.info('[contact]', result.value)
-      return { ok: true, message: '开发环境已记录需求（尚未配置正式通知通道）。' }
+
+  // 优先级 1：转发到 webhook（正式通知通道）
+  if (webhook) {
+    try {
+      await $fetch(webhook, {
+        method: 'POST',
+        body: {
+          name: result.value.name,
+          phone: result.value.phone,
+          company: result.value.company,
+          projectType: result.value.projectType,
+          description: result.value.description,
+          source: 'xuguang-digital-site'
+        }
+      })
+    } catch {
+      throw createError({
+        statusCode: 502,
+        statusMessage: 'Bad Gateway',
+        data: { message: '通知通道暂时不可用，请稍后重试或改用电话、微信。' }
+      })
     }
-    throw createError({
-      statusCode: 503,
-      statusMessage: 'Service Unavailable',
-      data: { message: '当前在线提交通道尚未配置，请使用电话或微信联系。' }
-    })
+    return { ok: true, message: '提交成功，我们会尽快联系您。' }
   }
 
-  try {
-    await $fetch(webhook, {
-      method: 'POST',
-      body: {
-        name: result.value.name,
-        phone: result.value.phone,
-        company: result.value.company,
-        projectType: result.value.projectType,
-        description: result.value.description,
-        source: 'xuguang-digital-site'
+  // 优先级 2：无 webhook 时写入 Cloudflare KV 持久保存，避免需求丢失
+  interface KvLike {
+    put(key: string, value: string): Promise<void>
+  }
+  const kv = (event.context.cloudflare?.env as { LEADS_KV?: KvLike } | undefined)?.LEADS_KV
+  if (kv) {
+    try {
+      const lead = {
+        ...result.value,
+        source: 'xuguang-digital-site',
+        receivedAt: new Date().toISOString()
       }
-    })
-  } catch {
-    throw createError({
-      statusCode: 502,
-      statusMessage: 'Bad Gateway',
-      data: { message: '通知通道暂时不可用，请稍后重试或改用电话、微信。' }
-    })
+      await kv.put(
+        `lead:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`,
+        JSON.stringify(lead)
+      )
+      return { ok: true, message: '提交成功，我们会尽快联系您。' }
+    } catch {
+      throw createError({
+        statusCode: 502,
+        statusMessage: 'Bad Gateway',
+        data: { message: '记录通道暂时不可用，请改用电话或微信联系。' }
+      })
+    }
   }
 
-  return { ok: true, message: '提交成功，我们会尽快联系您。' }
+  // 优先级 3：本地开发环境仅打印日志
+  if (import.meta.dev) {
+    console.info('[contact]', result.value)
+    return { ok: true, message: '开发环境已记录需求（尚未配置正式通知通道）。' }
+  }
+
+  // 生产环境且既无 webhook 也无 KV：明确告知用户不要静默丢需求
+  throw createError({
+    statusCode: 503,
+    statusMessage: 'Service Unavailable',
+    data: { message: '当前在线提交通道尚未配置，请使用电话或微信联系。' }
+  })
 })

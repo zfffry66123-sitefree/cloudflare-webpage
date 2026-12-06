@@ -626,6 +626,15 @@ export const contactSchema = z.object({
 - 成功和失败状态提示。
 - 可靠通知（`CONTACT_WEBHOOK_URL`）或明确提示通道未配置。
 
+表单投递优先级（`server/api/contact.post.ts`）：
+
+1. 配置了 `CONTACT_WEBHOOK_URL` → 转发 webhook。
+2. 未配置 webhook 但绑定了 KV 命名空间 `LEADS_KV` → 写入 KV 持久保存（key 形如 `lead:<时间戳>:<随机串>`）。
+3. 本地开发环境 → 仅打印日志。
+4. 生产环境两者皆无 → 返回 503 并引导用户改用电话 / 微信，禁止静默丢弃需求。
+
+Pages Functions 文件系统只读且临时，禁止实现"写文件保存需求"的逻辑，持久化只能用 KV / D1 / webhook。
+
 纯静态 `nuxt generate` 不会部署 `/api/contact`。需要表单真正可用时，必须部署可运行 Nitro 的 Pages Function / Worker，不能只上传静态 HTML。
 
 不得直接将表单提交内容无校验地转发给第三方服务。
